@@ -47,25 +47,14 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  /* Tile two periods of the diagonal weave (12px × √2) and one scanline.
+     Full-window repeating gradients are expensive on WebKitGTK software paints. */
   background:
+    linear-gradient(0deg, transparent 3px, rgba(0, 0, 0, 0.049) 3px) 0 100% / 4px 4px,
     radial-gradient(900px 520px at -5% -12%, rgba(68, 214, 44, 0.075), transparent 62%),
     radial-gradient(700px 480px at 108% 112%, rgba(68, 214, 44, 0.04), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px);
-  z-index: 0;
-}
-
-#app::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 3px,
-    rgba(0, 0, 0, 0.14) 3px 4px
-  );
-  opacity: 0.35;
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px) 0 0 / 17px 17px,
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px) 0 0 / 17px 17px;
   z-index: 0;
 }
 
@@ -142,17 +131,16 @@ input[type='range']:disabled {
   background: var(--green-dim);
 }
 
+/* Keep every card legible on the first frame, including long lists. */
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    opacity: 0.9;
+    transform: translateY(2px);
   }
 }
 
-.rise {
-  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.1s ease-out;
+  }
 }

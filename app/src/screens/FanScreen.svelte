@@ -130,7 +130,7 @@
     {/if}
   </div>
 
-  <div class="controls card rise" style="animation-delay:70ms">
+  <div class="controls card rise">
     <span class="card-label">Fan mode</span>
     <div class="seg" role="group" aria-label="Fan mode">
       <button class:on={mode === 'auto'} aria-pressed={mode === 'auto'} disabled={busy} on:click={toAuto}>

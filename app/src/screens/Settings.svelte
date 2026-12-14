@@ -89,7 +89,7 @@
     {/if}
   </div>
 
-  <div class="card rise pad" style="animation-delay:60ms">
+  <div class="card rise pad">
     <span class="card-label">Daemon</span>
     <dl class="mono">
       <dt>state</dt>
@@ -119,7 +119,7 @@
   </div>
 
   {#if $status?.has_bho}
-    <div class="card rise pad" style="animation-delay:90ms">
+    <div class="card rise pad">
       <span class="card-label">Battery</span>
       <Toggle
         checked={bhoOn}
@@ -153,7 +153,7 @@
     </div>
   {/if}
 
-  <div class="card rise pad updater" style="animation-delay:105ms">
+  <div class="card rise pad updater">
     <div class="update-head">
       <span class="card-label">Updates</span>
       <span class="installed mono">v{$versionInfo.app_version || '--'} installed</span>
@@ -216,7 +216,7 @@
     </button>
   </div>
 
-  <div class="card rise pad about" style="animation-delay:120ms">
+  <div class="card rise pad about">
     <span class="card-label">About</span>
     <p>
       <strong>VFang</strong> is an open-source control center for Razer Blade laptops

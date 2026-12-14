@@ -59,12 +59,11 @@
 
 {#if gpuSupported}
   <div class="cards">
-    {#each GPU_MODES as m, i}
+    {#each GPU_MODES as m}
       <ModeCard
         {...m}
         active={$status?.gpu_mode === m.mode}
         disabled={gpuBusy}
-        delay={i * 45}
         on:select={pickGpu}
       />
     {/each}

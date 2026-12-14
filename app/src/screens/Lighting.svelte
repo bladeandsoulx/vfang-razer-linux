@@ -190,7 +190,7 @@
       {#if keyboardBusy}<p class="hint" role="status">Applying keyboard lighting…</p>{/if}
     </div>
 
-    <div class="card rise pad" style="animation-delay:140ms">
+    <div class="card rise pad">
       <span class="card-label">External monitor</span>
       {#if $status?.color_ddc}
         {#if $status.monitor_brightness != null}
@@ -258,7 +258,7 @@
 
   <div class="col">
     {#if $status?.has_logo}
-      <div class="card rise pad" style="animation-delay:70ms">
+      <div class="card rise pad">
         <span class="card-label">Lid logo</span>
         <div class="group">
           <div class="seg" role="group" aria-label="Lid logo lighting">
@@ -280,7 +280,7 @@
     {/if}
 
     {#if $panel?.supported}
-      <div class="card rise pad" style="animation-delay:210ms">
+      <div class="card rise pad">
         <span class="card-label">Laptop panel brightness</span>
         <div class="bright">
           <div class="cap mono">{panelBrightness}<em>% brightness</em></div>

@@ -55,7 +55,7 @@
     {/if}
   {/if}
 
-  <div class="fan card rise" style="animation-delay:80ms">
+  <div class="fan card rise">
     <FanSpinner rpm={$avgRpm ?? 0} size={124} />
     <div class="rpm">
       <span class="big mono">{$avgRpm ?? '--'}</span>
@@ -79,7 +79,7 @@
     <Sparkline data={$rpmHistory} label="Fan speed — 90 s" unit="rpm" min={1800} max={5200} />
   </div>
 
-  <div class="modebar card rise" style="animation-delay:140ms">
+  <div class="modebar card rise">
     <span class="card-label">Active profile</span>
     <span class="mode mono">{MODE_LABEL[$status?.perf_mode] ?? '--'}</span>
     <span class="sub">

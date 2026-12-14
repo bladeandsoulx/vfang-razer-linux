@@ -7,7 +7,6 @@
   export let blurb;
   export let icon;
   export let active = false;
-  export let delay = 0;
   export let disabled = false;
 
   const dispatch = createEventDispatcher();
@@ -18,7 +17,6 @@
   class:active
   disabled={disabled}
   aria-pressed={active}
-  style="animation-delay:{delay}ms"
   on:click={() => dispatch('select', mode)}
 >
   <span class="icon"><Icon name={icon} size={26} /></span>

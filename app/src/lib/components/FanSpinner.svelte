@@ -1,40 +1,39 @@
 <script>
-  // Fan rotor whose angular velocity tracks the real RPM (scaled down so
-  // blades stay readable). Pure rAF; no CSS animation restarts. Repaints
-  // are throttled to ~30 fps and skipped entirely while the fan is parked
-  // or the window hidden — an unthrottled loop repaints at panel refresh
-  // (240 Hz here) and keeps the iGPU busy around the clock.
-  import { onMount } from 'svelte';
+  import { onDestroy } from 'svelte';
 
   export let rpm = 0;
   export let size = 120;
 
   let angle = 0;
   let el;
+  let visibilityState;
+  let timer;
 
-  onMount(() => {
-    let raf;
-    let prev = performance.now();
-    let lastDraw = prev;
-    const loop = (now) => {
-      raf = requestAnimationFrame(loop);
-      const dt = (now - prev) / 1000;
-      prev = now;
-      if (rpm <= 0 || document.hidden) {
-        return;
-      }
-      // visual speed: 1/12th of real revs, capped for readability
-      angle = (angle + Math.min(rpm, 6000) / 12 / 60 * 360 * dt) % 360;
-      if (now - lastDraw < 33) {
-        return;
-      }
-      lastDraw = now;
-      if (el) el.style.transform = `rotate(${angle}deg)`;
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  });
+  // Keep the rotor independent of the panel refresh rate. Reuse the current
+  // angle when RPM changes and do no work while parked or hidden.
+  function setRunning(running) {
+    if (!running) {
+      clearInterval(timer);
+      timer = undefined;
+    } else if (timer === undefined) {
+      let prev = performance.now();
+      timer = setInterval(() => {
+        const now = performance.now();
+        // Keep nine blades below half a blade spacing per frame at 6000 RPM
+        // so slower paints don't make them appear stationary or reversed.
+        const visualRpm = Math.min(rpm, 6000) / 120;
+        angle = (angle + visualRpm * 360 * (now - prev) / 60000) % 360;
+        prev = now;
+        el.style.transform = `rotate(${angle}deg)`;
+      }, 1000 / 18);
+    }
+  }
+
+  $: setRunning(visibilityState === 'visible' && rpm > 0);
+  onDestroy(() => clearInterval(timer));
 </script>
+
+<svelte:document bind:visibilityState />
 
 <svg width={size} height={size} viewBox="0 0 100 100">
   <circle cx="50" cy="50" r="47" class="housing" />

@@ -1,9 +1,4 @@
 <script>
-  // Segmented 240° instrument gauge: value colors the arc segments,
-  // the number tweens between samples.
-  import { tweened } from 'svelte/motion';
-  import { cubicOut } from 'svelte/easing';
-
   export let value = null; // may be null (sensor absent)
   export let min = 30;
   export let max = 100;
@@ -12,9 +7,6 @@
   export let sub = null; // secondary reading shown under the label
   export let warn = 78;
   export let danger = 90;
-
-  const display = tweened(min, { duration: 700, easing: cubicOut });
-  $: if (value != null) display.set(value);
 
   const SEGMENTS = 28;
   const START = 150; // degrees; sweep 240° clockwise
@@ -42,11 +34,10 @@
         class:lit={i < lit}
         class:warm={i < lit && i / SEGMENTS > 0.62}
         class:hot={i < lit && i / SEGMENTS > 0.8}
-        style="transition-delay:{i * 12}ms"
       />
     {/each}
     <text x="100" y="102" class="value {tone}">
-      {value == null ? '--' : $display.toFixed(0)}
+      {value == null ? '--' : value.toFixed(0)}
     </text>
     <text x="100" y="124" class="unit">{unit}</text>
   </svg>
@@ -75,7 +66,6 @@
     stroke: #232a2e;
     stroke-width: 9;
     stroke-linecap: butt;
-    transition: stroke 0.3s ease, filter 0.3s ease;
   }
 
   .seg.lit {

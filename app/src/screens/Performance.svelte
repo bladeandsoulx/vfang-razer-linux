@@ -79,12 +79,11 @@
 </script>
 
 <div class="cards">
-  {#each modes as m, i (m.mode)}
+  {#each modes as m (m.mode)}
     <ModeCard
       {...m}
       active={$status?.perf_mode === m.mode}
       disabled={commandBusy}
-      delay={i * 45}
       on:select={select}
     />
   {/each}
