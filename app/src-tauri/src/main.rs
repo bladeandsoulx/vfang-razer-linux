@@ -261,14 +261,33 @@ async fn set_refresh_rate(hz: u32) -> Result<display::DisplayInfo, String> {
         .map_err(|e| format!("display worker failed: {e}"))?
 }
 
-#[tauri::command]
-fn get_panel() -> panel::PanelInfo {
-    panel::get()
+// Keep panel transactions and settings commits ordered independently. Acquire
+// before dispatch so workers never sit waiting for another blocking operation.
+static PANEL_IO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+static SETTINGS_IO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+async fn run_serialized_io<T: Send + 'static>(
+    queue: &'static tokio::sync::Mutex<()>,
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let guard = queue.lock().await;
+    tokio::task::spawn_blocking(move || {
+        // Keep the slot until I/O finishes even if the caller goes away.
+        let _guard = guard;
+        work()
+    })
+    .await
+    .map_err(|e| format!("I/O worker failed: {e}"))?
 }
 
 #[tauri::command]
-fn set_panel_brightness(percent: u8) -> Result<panel::PanelInfo, String> {
-    panel::set(percent)
+async fn get_panel() -> Result<panel::PanelInfo, String> {
+    run_serialized_io(&PANEL_IO, || Ok(panel::get())).await
+}
+
+#[tauri::command]
+async fn set_panel_brightness(percent: u8) -> Result<panel::PanelInfo, String> {
+    run_serialized_io(&PANEL_IO, move || panel::set(percent)).await
 }
 
 #[tauri::command]
@@ -277,17 +296,12 @@ fn get_ui_settings(ui: State<'_, Ui>) -> UiSettings {
 }
 
 #[tauri::command]
-fn set_ui_settings(
-    app: AppHandle,
-    ui: State<'_, Ui>,
-    settings: UiSettings,
-) -> Result<UiSettings, String> {
-    // Serialize concurrent UI saves and keep readers on the last fully
-    // committed value until both the OS and disk operations succeed.
-    let mut current =
-        ui.0.lock()
-            .map_err(|_| "UI settings lock is poisoned".to_string())?;
-    let path = settings_path(&app).ok_or("application config directory is unavailable")?;
+async fn set_ui_settings(app: AppHandle, settings: UiSettings) -> Result<UiSettings, String> {
+    run_serialized_io(&SETTINGS_IO, move || persist_ui_settings(&app, settings)).await
+}
+
+fn persist_ui_settings(app: &AppHandle, settings: UiSettings) -> Result<UiSettings, String> {
+    let path = settings_path(app).ok_or("application config directory is unavailable")?;
     let autolaunch = app.autolaunch();
     let previous_autostart = autolaunch
         .is_enabled()
@@ -305,7 +319,8 @@ fn set_ui_settings(
         },
         |settings| save_settings(&path, settings),
     )?;
-    *current = confirmed;
+    // The GTK close handler can read the last confirmed value during fsync.
+    *app.state::<Ui>().0.lock().unwrap() = confirmed;
     Ok(confirmed)
 }
 
@@ -474,7 +489,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{commit_ui_settings, UiSettings};
+    use super::{commit_ui_settings, run_serialized_io, UiSettings};
     use std::cell::{Cell, RefCell};
 
     fn settings(autostart: bool) -> UiSettings {
@@ -482,6 +497,23 @@ mod tests {
             autostart,
             close_to_tray: true,
         }
+    }
+
+    #[tokio::test]
+    async fn blocking_io_leaves_the_event_loop_free_and_holds_its_slot() {
+        static QUEUE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        let (started, worker) = tokio::sync::oneshot::channel();
+        let (release, wait) = std::sync::mpsc::channel();
+        let job = tokio::spawn(run_serialized_io(&QUEUE, move || {
+            started.send(std::thread::current().id()).unwrap();
+            wait.recv_timeout(std::time::Duration::from_secs(3))
+                .map_err(|e| e.to_string())
+        }));
+        assert_ne!(worker.await.unwrap(), std::thread::current().id());
+        assert!(QUEUE.try_lock().is_err());
+        release.send(42).unwrap();
+        assert_eq!(job.await.unwrap(), Ok(42));
+        assert!(QUEUE.try_lock().is_ok());
     }
 
     #[test]
