@@ -227,7 +227,6 @@
     font-size: 13px;
     color: var(--ink-dim);
     position: relative;
-    transition: all 0.15s ease;
   }
 
   nav button:hover {

@@ -97,7 +97,7 @@
 </script>
 
 <div class="support">
-  <div class="hero card rise">
+  <div class="hero card">
     <div class="hero-copy">
       <span class="eyebrow mono">Community powered · independent · open source</span>
       <h2>Help VFang grow beyond laptop control.</h2>
@@ -119,7 +119,7 @@
     </div>
   </div>
 
-  <div class="section-head rise" style="animation-delay:60ms">
+  <div class="section-head">
     <div>
       <span class="card-label">Donate crypto</span>
       <h3>VFang creator wallets</h3>
@@ -127,7 +127,7 @@
     <p>Every contribution helps fund the next round of development and testing.</p>
   </div>
 
-  <div class="responsible card rise" style="animation-delay:80ms" role="note">
+  <div class="responsible card" role="note">
     <span class="responsible-icon"><Icon name="heart" size={20} /></span>
     <div>
       <strong>Take care of yourself first.</strong>
@@ -140,8 +140,8 @@
   </div>
 
   <div class="wallets">
-    {#each WALLETS as wallet, i}
-      <article class="wallet card rise" style="animation-delay:{90 + i * 45}ms">
+    {#each WALLETS as wallet}
+      <article class="wallet card">
         <div class="wallet-head">
           <div>
             <strong>{wallet.name}</strong>
@@ -165,7 +165,7 @@
 
   {#if copyError}<p class="copy-error" role="alert">{copyError}</p>{/if}
 
-  <div class="section-head roadmap-head rise" style="animation-delay:270ms">
+  <div class="section-head roadmap-head">
     <div>
       <span class="card-label">What support unlocks</span>
       <h3>Future directions</h3>
@@ -173,7 +173,7 @@
     <p>Ideas to explore—not promises or finished features yet.</p>
   </div>
 
-  <article class="peripherals card rise" style="animation-delay:300ms">
+  <article class="peripherals card">
     <span class="peripheral-icon"><Icon name="keyboard" size={25} /></span>
     <div class="peripheral-copy">
       <div class="peripheral-title">
@@ -193,8 +193,8 @@
   </article>
 
   <div class="goals">
-    {#each GOALS as goal, i}
-      <article class="goal card rise" style="animation-delay:{345 + i * 45}ms">
+    {#each GOALS as goal}
+      <article class="goal card">
         <span class="goal-icon"><Icon name={goal.icon} size={23} /></span>
         <strong>{goal.title}</strong>
         <p>{goal.text}</p>

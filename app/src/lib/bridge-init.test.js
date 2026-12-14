@@ -54,6 +54,35 @@ test('does not query status when the daemon is offline', async () => {
   assert.deepEqual(result.issues, []);
 });
 
+test('slow display and panel detection do not stall the daemon snapshot', async () => {
+  let release;
+  const probing = new Promise(resolve => { release = resolve; });
+  const values = {
+    daemon_connected: true,
+    get_version_info: { compatible: true },
+    get_status: { model: 'Blade' },
+    get_ui_settings: { autostart: false }
+  };
+  const published = {};
+  const loading = loadAndPublishBridgeSnapshot(async command => {
+    if (command === 'get_display' || command === 'get_panel') return probing;
+    return values[command];
+  }, createSnapshotRevisionGuard(), (key, value) => { published[key] = value; });
+
+  // Drain the resolved commands while both probes are still pending.
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(published, {
+    connected: true,
+    versionInfo: values.get_version_info,
+    status: values.get_status,
+    uiSettings: values.get_ui_settings
+  });
+  release({ supported: true });
+  await loading;
+  assert.equal(published.display.supported, true);
+  assert.equal(published.panel.supported, true);
+});
+
 test('events received during a deferred offline snapshot beat its stale values', async () => {
   const revisions = createSnapshotRevisionGuard();
   const published = {};

@@ -530,8 +530,8 @@
 </script>
 
 <div class="log">
-  {#each RELEASES as r, i}
-    <div class="rel card rise" style="animation-delay:{i * 45}ms">
+  {#each RELEASES as r}
+    <div class="rel card">
       <div class="head">
         <span class="ver mono">{r.version}</span>
         <span class="title">{r.title}</span>

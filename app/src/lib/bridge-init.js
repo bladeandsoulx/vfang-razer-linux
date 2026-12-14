@@ -1,6 +1,4 @@
-const INITIAL_COMMANDS = [
-  ['daemon_connected', 'connected'],
-  ['get_version_info', 'versionInfo'],
+const LOCAL_COMMANDS = [
   ['get_ui_settings', 'uiSettings'],
   ['get_display', 'display'],
   ['get_panel', 'panel']
@@ -57,39 +55,41 @@ export function createSnapshotRevisionGuard() {
   };
 }
 
-/** Load independent startup state without letting one failed call abort the rest. */
-export async function loadBridgeSnapshot(invoke) {
-  const results = await Promise.allSettled(
-    INITIAL_COMMANDS.map(([command]) => Promise.resolve().then(() => invoke(command)))
-  );
+/** Load each independent startup command even if another one fails. */
+export async function loadBridgeSnapshot(invoke, publish = () => {}) {
   const state = {};
   const issues = [];
 
-  for (let index = 0; index < INITIAL_COMMANDS.length; index += 1) {
-    const [command, key] = INITIAL_COMMANDS[index];
-    const result = results[index];
-    if (result.status === 'fulfilled') {
-      state[key] = result.value;
-    } else {
-      issues.push({ command, message: messageFor(result.reason) });
-    }
-  }
-
-  if (state.connected) {
+  async function load(command, key) {
     try {
-      state.status = await invoke('get_status');
+      state[key] = await invoke(command);
+      return { [key]: state[key] };
     } catch (error) {
-      issues.push({ command: 'get_status', message: messageFor(error) });
+      issues.push({ command, message: messageFor(error) });
+      return {};
     }
   }
 
+  // Publish the daemon snapshot together so the UI sees matching compatibility
+  // and controls, without waiting for display discovery or panel probing.
+  async function loadDaemon() {
+    const [connection, version] = await Promise.all([
+      load('daemon_connected', 'connected'),
+      load('get_version_info', 'versionInfo')
+    ]);
+    const status = connection.connected ? await load('get_status', 'status') : {};
+    publish({ ...connection, ...version, ...status });
+  }
+
+  await Promise.all([
+    loadDaemon(),
+    ...LOCAL_COMMANDS.map(async ([command, key]) => publish(await load(command, key)))
+  ]);
   return { state, issues };
 }
 
 /** Load and publish startup state only when no newer event superseded it. */
 export async function loadAndPublishBridgeSnapshot(invoke, revisions, publish) {
   const captured = revisions.capture();
-  const result = await loadBridgeSnapshot(invoke);
-  revisions.publish(result.state, captured, publish);
-  return result;
+  return loadBridgeSnapshot(invoke, (partial) => revisions.publish(partial, captured, publish));
 }

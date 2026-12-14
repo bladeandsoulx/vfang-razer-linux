@@ -34,39 +34,11 @@ body,
 
 body {
   font-family: var(--font-ui);
-  background: var(--bg);
+  background: radial-gradient(900px 520px at 0 0, #10170e, var(--bg) 65%);
   color: var(--ink);
   overflow: hidden;
   user-select: none;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Layered atmosphere: green breath top-left + carbon weave + scanlines */
-#app::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(900px 520px at -5% -12%, rgba(68, 214, 44, 0.075), transparent 62%),
-    radial-gradient(700px 480px at 108% 112%, rgba(68, 214, 44, 0.04), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px);
-  z-index: 0;
-}
-
-#app::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 3px,
-    rgba(0, 0, 0, 0.14) 3px 4px
-  );
-  opacity: 0.35;
-  z-index: 0;
 }
 
 .card {
@@ -140,19 +112,4 @@ input[type='range']:disabled {
 
 ::selection {
   background: var(--green-dim);
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.rise {
-  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
