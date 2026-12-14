@@ -1,5 +1,5 @@
 <script>
-  import FanSpinner from '../lib/components/FanSpinner.svelte';
+  import FanIcon from '../lib/components/FanIcon.svelte';
   import TelemetryNotice from '../lib/components/TelemetryNotice.svelte';
   import { status, telemetry, avgRpm } from '../lib/stores.js';
   import { setFan } from '../lib/bridge.js';
@@ -108,8 +108,8 @@
 
 <TelemetryNotice />
 <div class="wrap">
-  <div class="visual card rise">
-    <FanSpinner rpm={runtimeTarget ?? 0} size={190} />
+  <div class="visual card">
+    <FanIcon running={(runtimeTarget ?? 0) > 0} size={190} />
     <div class="live">
       <span class="big mono">{runtimeTarget ?? '--'}</span>
       <span class="card-label">active fan target</span>
@@ -130,7 +130,7 @@
     {/if}
   </div>
 
-  <div class="controls card rise">
+  <div class="controls card">
     <span class="card-label">Fan mode</span>
     <div class="seg" role="group" aria-label="Fan mode">
       <button class:on={mode === 'auto'} aria-pressed={mode === 'auto'} disabled={busy} on:click={toAuto}>

@@ -69,16 +69,16 @@
     {/each}
   </div>
   {#if $status?.gpu_mode_pending}
-    <div class="flag warn rise">
+    <div class="flag warn">
       <Icon name="warn" size={14} />
       GPU switch staged — it takes effect after you log out or reboot.
     </div>
   {/if}
   {#if gpuBusy}
-    <div class="flag warn rise" role="status">Applying GPU mode…</div>
+    <div class="flag warn" role="status">Applying GPU mode…</div>
   {/if}
 {:else}
-  <div class="card rise pad unsupported">
+  <div class="card pad unsupported">
     <p>
       GPU switching isn't available: no <span class="mono">prime-select</span> or
       <span class="mono">envycontrol</span> found on this system.
@@ -90,12 +90,12 @@
   </div>
 {/if}
 {#if gpuError}
-  <div class="flag error rise" role="alert"><Icon name="warn" size={14} /> {gpuError}</div>
+  <div class="flag error" role="alert"><Icon name="warn" size={14} /> {gpuError}</div>
 {/if}
 
 <div class="section-label card-label second">Refresh rate</div>
 
-<div class="card rise pad">
+<div class="card pad">
   {#if $display?.supported}
     <div class="rate-row">
       <Icon name="monitor" size={22} />

@@ -95,7 +95,7 @@
 {#if commandBusy}<p class="command-pending" role="status">Applying change…</p>{/if}
 
 {#if $status?.perf_mode === 'custom'}
-  <div class="boosts card rise">
+  <div class="boosts card">
     <div class="group">
       <span class="card-label">CPU power</span>
       <div class="seg" role="group" aria-label="CPU power level">
@@ -130,7 +130,7 @@
   </div>
 {/if}
 
-<div class="auto card rise">
+<div class="auto card">
   <div class="auto-head">
     <div class="lbl">
       <span class="card-label">Power automation</span>

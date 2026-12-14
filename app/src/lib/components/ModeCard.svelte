@@ -13,7 +13,7 @@
 </script>
 
 <button
-  class="mode card rise"
+  class="mode card"
   class:active
   disabled={disabled}
   aria-pressed={active}

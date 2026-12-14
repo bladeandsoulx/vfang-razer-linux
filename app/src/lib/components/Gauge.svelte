@@ -25,7 +25,7 @@
   $: tone = value == null ? 'off' : value >= danger ? 'danger' : value >= warn ? 'warn' : 'ok';
 </script>
 
-<div class="gauge card rise">
+<div class="gauge card">
   <svg viewBox="0 0 200 172">
     {#each Array(SEGMENTS) as _, i}
       <path

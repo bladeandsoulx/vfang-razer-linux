@@ -1,7 +1,7 @@
 <script>
   import Gauge from '../lib/components/Gauge.svelte';
   import Sparkline from '../lib/components/Sparkline.svelte';
-  import FanSpinner from '../lib/components/FanSpinner.svelte';
+  import FanIcon from '../lib/components/FanIcon.svelte';
   import TelemetryNotice from '../lib/components/TelemetryNotice.svelte';
   import { telemetry, status, cpuHistory, rpmHistory, avgRpm } from '../lib/stores.js';
 
@@ -44,7 +44,7 @@
         sub={igpuSub}
       />
     {:else}
-      <div class="igpu card rise">
+      <div class="igpu card">
         <span class="card-label">{$telemetry?.igpu_power_w != null ? 'Uncore power (iGPU proxy)' : 'iGPU frequency'}</span>
         <span class="big mono">{$telemetry?.igpu_power_w != null ? watts($telemetry.igpu_power_w) : `${$telemetry.igpu_freq_mhz} MHz`}</span>
         <span class="unavailable">Activity unavailable</span>
@@ -55,8 +55,8 @@
     {/if}
   {/if}
 
-  <div class="fan card rise">
-    <FanSpinner rpm={$avgRpm ?? 0} size={124} />
+  <div class="fan card">
+    <FanIcon running={($avgRpm ?? 0) > 0} size={124} />
     <div class="rpm">
       <span class="big mono">{$avgRpm ?? '--'}</span>
       <span class="card-label">RPM</span>
@@ -79,7 +79,7 @@
     <Sparkline data={$rpmHistory} label="Fan speed — 90 s" unit="rpm" min={1800} max={5200} />
   </div>
 
-  <div class="modebar card rise">
+  <div class="modebar card">
     <span class="card-label">Active profile</span>
     <span class="mode mono">{MODE_LABEL[$status?.perf_mode] ?? '--'}</span>
     <span class="sub">

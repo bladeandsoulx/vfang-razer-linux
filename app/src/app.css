@@ -34,28 +34,11 @@ body,
 
 body {
   font-family: var(--font-ui);
-  background: var(--bg);
+  background: radial-gradient(900px 520px at 0 0, #10170e, var(--bg) 65%);
   color: var(--ink);
   overflow: hidden;
   user-select: none;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Layered atmosphere: green breath top-left + carbon weave + scanlines */
-#app::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  /* Tile two periods of the diagonal weave (12px × √2) and one scanline.
-     Full-window repeating gradients are expensive on WebKitGTK software paints. */
-  background:
-    linear-gradient(0deg, transparent 3px, rgba(0, 0, 0, 0.049) 3px) 0 100% / 4px 4px,
-    radial-gradient(900px 520px at -5% -12%, rgba(68, 214, 44, 0.075), transparent 62%),
-    radial-gradient(700px 480px at 108% 112%, rgba(68, 214, 44, 0.04), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px) 0 0 / 17px 17px,
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px) 0 0 / 17px 17px;
-  z-index: 0;
 }
 
 .card {
@@ -129,18 +112,4 @@ input[type='range']:disabled {
 
 ::selection {
   background: var(--green-dim);
-}
-
-/* Keep every card legible on the first frame, including long lists. */
-@keyframes rise {
-  from {
-    opacity: 0.9;
-    transform: translateY(2px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rise {
-    animation: rise 0.1s ease-out;
-  }
 }

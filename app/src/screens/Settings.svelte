@@ -66,7 +66,7 @@
 </script>
 
 <div class="cols">
-  <div class="card rise pad">
+  <div class="card pad">
     <span class="card-label">Application</span>
     <Toggle
       checked={$uiSettings.autostart}
@@ -89,7 +89,7 @@
     {/if}
   </div>
 
-  <div class="card rise pad">
+  <div class="card pad">
     <span class="card-label">Daemon</span>
     <dl class="mono">
       <dt>state</dt>
@@ -119,7 +119,7 @@
   </div>
 
   {#if $status?.has_bho}
-    <div class="card rise pad">
+    <div class="card pad">
       <span class="card-label">Battery</span>
       <Toggle
         checked={bhoOn}
@@ -153,7 +153,7 @@
     </div>
   {/if}
 
-  <div class="card rise pad updater">
+  <div class="card pad updater">
     <div class="update-head">
       <span class="card-label">Updates</span>
       <span class="installed mono">v{$versionInfo.app_version || '--'} installed</span>
@@ -216,7 +216,7 @@
     </button>
   </div>
 
-  <div class="card rise pad about">
+  <div class="card pad about">
     <span class="card-label">About</span>
     <p>
       <strong>VFang</strong> is an open-source control center for Razer Blade laptops

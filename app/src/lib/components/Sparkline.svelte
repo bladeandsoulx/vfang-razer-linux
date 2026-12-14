@@ -20,7 +20,7 @@
   $: last = data.length ? data[data.length - 1] : null;
 </script>
 
-<div class="spark card rise">
+<div class="spark card">
   <div class="head">
     <span class="card-label">{label}</span>
     <span class="now mono">{last == null ? '--' : Math.round(last)}<em>{unit}</em></span>
